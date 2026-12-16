@@ -1,0 +1,251 @@
+<!doctype html>
+<html lang="en">
+  <meta charset="utf-8" /><meta
+    name="viewport"
+    content="width=device-width, initial-scale=1"
+  />
+  <title>InvoiceSplit · Reconciliation desk</title>
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+    body {
+      margin: 0;
+      background: #f5f6f2;
+      color: #173831;
+      font: 15px/1.5 system-ui;
+    }
+    main {
+      max-width: 1080px;
+      margin: auto;
+      padding: 26px 4%;
+    }
+    header,
+    section,
+    footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    header {
+      border-bottom: 1px solid #ccd7cd;
+      padding-bottom: 21px;
+    }
+    b {
+      font-size: 19px;
+      letter-spacing: -0.6px;
+    }
+    small,
+    p,
+    footer {
+      color: #526c64;
+    }
+    h1 {
+      font: normal clamp(32px, 5vw, 52px) Georgia;
+      margin: 32px 0 8px;
+      letter-spacing: -1.5px;
+    }
+    p {
+      margin: 0 0 20px;
+    }
+    article,
+    details {
+      background: white;
+      border: 1px solid #dbe2d9;
+      border-radius: 14px;
+      overflow: auto;
+      margin: 14px 0;
+    }
+    details,
+    article section {
+      padding: 17px;
+    }
+    summary,
+    button {
+      cursor: pointer;
+      font-weight: 600;
+    }
+    button,
+    select {
+      font: inherit;
+      border: 1px solid #cdd9d1;
+      border-radius: 7px;
+      background: white;
+      color: inherit;
+      padding: 8px 12px;
+    }
+    button:hover {
+      background: #e6f4ec;
+    }
+    .primary {
+      background: #155845;
+      color: white;
+    }
+    .primary:hover {
+      background: #10382e;
+    }
+    #stats {
+      display: flex;
+      gap: 2px;
+      border-radius: 14px;
+      overflow: hidden;
+      margin: 22px 0;
+    }
+    #stats button {
+      flex: 1;
+      background: #e1eae2;
+      text-align: left;
+      border: 0;
+      border-radius: 0;
+      padding: 15px;
+    }
+    #stats .active {
+      background: #124b3d;
+      color: white;
+    }
+    strong {
+      display: block;
+      font: 32px Georgia;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 14px;
+    }
+    th,
+    td {
+      text-align: left;
+      border-bottom: 1px solid #eef1ee;
+      padding: 14px;
+    }
+    th {
+      background: #eef1ed;
+      font-size: 12px;
+    }
+    td small {
+      display: block;
+    }
+    a {
+      color: #17604f;
+    }
+    textarea {
+      width: 100%;
+      padding: 14px;
+      border: 1px solid #ccd7cd;
+      border-radius: 8px;
+      font: inherit;
+    }
+    #err {
+      color: #952e11;
+    }
+    #draft {
+      padding: 17px;
+    }
+    input {
+      display: block;
+      max-width: 100%;
+    }
+    label {
+      margin: 12px 0;
+    }
+    footer {
+      font-size: 13px;
+      margin-top: 20px;
+    }
+    @media (max-width: 610px) {
+      #stats button {
+        padding: 7px;
+        font-size: 12px;
+      }
+      td,
+      th {
+        padding: 9px;
+      }
+      select {
+        max-width: 140px;
+      }
+    }
+  </style>
+  <main>
+    <header>
+      <b>◩ &nbsp; InvoiceSplit &nbsp; / &nbsp; Desk</b
+      ><small>Local processing · No uploads</small>
+    </header>
+    <h1>Match payments to invoices</h1>
+    <p>
+      Check suggested matches and draft a request for missing documents. EUR ·
+      outgoing payments only.
+    </p>
+    <details>
+      <summary>Import two CSV files</summary>
+      <p>
+        UTF-8, comma or semicolon. Dates YYYY-MM-DD. Use positive amounts
+        without thousands separators. One payment per invoice. Try synthetic
+        records only.
+      </p>
+      <section>
+        <label
+          >Payments · date,vendor,amount<input
+            type="file"
+            accept=".csv"
+            id="bank" /></label
+        ><label
+          >Invoices · id,date,vendor,amount<input
+            type="file"
+            accept=".csv"
+            id="inv" /></label
+        ><button id="run" class="primary">Compare</button>
+      </section>
+      <div id="err" role="alert"></div>
+    </details>
+    <section>
+      <span id="source"></span><button id="reset">Reset sample</button>
+    </section>
+    <div id="stats"></div>
+    <article>
+      <table>
+        <thead>
+          <tr>
+            <th>Payment</th>
+            <th>Amount</th>
+            <th>Invoice / decision</th>
+            <th>Evidence</th>
+          </tr>
+        </thead>
+        <tbody id="rows"></tbody>
+      </table>
+      <section>
+        <small id="count"></small
+        ><button id="save" class="primary">Export review CSV ↓</button>
+      </section>
+    </article>
+    <details>
+      <summary>How scoring works</summary>
+      Exact amount is required (50 points). Matching vendor adds 35. Invoice
+      dated 0–31 days before payment adds 15. Only unique 100-point pairs are
+      preselected. Scores are rules, not probabilities. All other matches
+      require review. Mark a payment missing to include it in the draft.
+    </details>
+    <article id="draft">
+      <section>
+        <b>Missing documents</b
+        ><select id="lang">
+          <option>Português</option>
+          <option>English</option>
+        </select>
+      </section>
+      <p>Review the text before copying. Nothing is sent automatically.</p>
+      <textarea id="letter" rows="8" aria-label="Request draft"></textarea
+      ><button id="copy">Copy draft</button>
+    </article>
+    <footer>
+      Prototype · No bank or email connection<a
+        href="mailto:18569436020@163.com?subject=Reconciliation%20demo"
+        >18569436020@163.com</a
+      >
+    </footer>
+  </main>
+  <script src="desk.js"></script>
+</html>
