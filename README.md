@@ -16,4 +16,6 @@ This public demo handles up to five invoices per batch, 30 MB and 300 pages. For
 
 **Feedback for bookkeepers** — What is your usual batch size? Which field would you use for filenames? Would you pay $9.99 once for the offline edition without the five-invoice cap? Please share only fictional examples. Issues are public. Do not upload invoices or personal details.
 
+**Private enquiries** — [18569436020@163.com](mailto:18569436020@163.com?subject=InvoiceSplit%20interest). Tell us your batch size and whether $9.99 would work. Please do not send invoices or payment.
+
 Built with PDF.js, pdf-lib and JSZip. Third-party license notices are included in index.html.
