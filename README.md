@@ -1,6 +1,6 @@
 # InvoiceSplit — local PDF invoice splitter
 
-[Try the six-page example](https://z-en517.github.io/invoice-split-local/) · [Report a problem or suggest a format](https://github.com/Z-en517/invoice-split-local/issues/new)
+[Try the six-page example](https://z-en517.github.io/invoice-split-local/) · [Vote on the $9.99 offline edition](https://github.com/Z-en517/invoice-split-local/issues/1)
 
 A batch of six pages can be three invoices. InvoiceSplit reads selectable text locally, keeps consecutive matching invoice numbers together, and previews the filenames before you download anything.
 
